@@ -28,6 +28,7 @@ export const dummiesRoutes = (dummyService: DummyService): AnyElysia => new Elys
         if (error instanceof ResourceNotFoundError) {
             return status(404, error);
         }
+        console.log('error is', error);
         return error;
     })
     .get(
@@ -80,8 +81,10 @@ export const dummiesRoutes = (dummyService: DummyService): AnyElysia => new Elys
     )
     .delete(
         "/:id",
-        async ({ params: { id } }) => dummyService.deleteById(id)
-            .then(() => status(204)),
+        async ({ params: { id } }) => {
+            await dummyService.deleteById(id);
+            return new Response(null, { status: 204 }); // Elysia won't accept status(204) - https://github.com/elysiajs/elysia/pull/1833
+        },
         {
             params: t.Object({ id: UUIDto }),
             response: {

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from 'bun:test';
+import { describe, expect, it, mock } from 'bun:test';
 import { Dummy, DummyCreate, DummyService } from './dummies';
 import { DummyRepository } from '../db/database';
 import { ResourceNotFoundError } from './errors';
@@ -6,11 +6,11 @@ import { ResourceNotFoundError } from './errors';
 describe('DummyService', () => {
 
     const repository: DummyRepository = {
-        findAll: jest.fn(),
-        findById: jest.fn(),
-        create: jest.fn(),
-        update: jest.fn(),
-        deleteById: jest.fn(),
+        findAll: mock(),
+        findById: mock(),
+        create: mock(),
+        update: mock(),
+        deleteById: mock(),
     };
     const service = new DummyService(repository);
 
@@ -20,7 +20,7 @@ describe('DummyService', () => {
                 { id: crypto.randomUUID(), value: 'one' },
                 { id: crypto.randomUUID(), value: 'two' },
             ];
-            repository.findAll = jest.fn(async () => dummies);
+            repository.findAll = mock(async () => dummies);
 
             expect(await service.findAll()).toEqual(dummies);
         });
@@ -30,13 +30,13 @@ describe('DummyService', () => {
     describe('findById', () => {
         it('when exists, should return', async () => {
             const dummy: Dummy = { id: crypto.randomUUID(), value: 'one' };
-            repository.findById = jest.fn(async () => dummy);
+            repository.findById = mock(async () => dummy);
 
             expect(await service.findById(dummy.id)).toEqual(dummy);
         });
 
         it('when not exists, should be null', async () => {
-            repository.findById = jest.fn(async () => null);
+            repository.findById = mock(async () => null);
 
             expect(await service.findById(crypto.randomUUID())).toBe(null);
         });
@@ -47,7 +47,7 @@ describe('DummyService', () => {
         it('should create and return', async () => {
             const dummyCreate: DummyCreate = { value: 'one' };
             const dummy: Dummy = { ...dummyCreate, id: crypto.randomUUID() };
-            repository.create = jest.fn(async () => dummy);
+            repository.create = mock(async () => dummy);
 
             expect(await service.create(dummyCreate)).toEqual(dummy);
         });
@@ -58,14 +58,14 @@ describe('DummyService', () => {
         it('should update and return', async () => {
             const dummyCreate: DummyCreate = { value: 'one' };
             const dummy: Dummy = { ...dummyCreate, id: crypto.randomUUID() };
-            repository.create = jest.fn(async () => dummy);
+            repository.create = mock(async () => dummy);
 
             expect(await service.create(dummyCreate)).toEqual(dummy);
         });
 
         it('when not exists, should throw', async () => {
             const dummy: Dummy = { id: crypto.randomUUID(), value: 'one' };
-            repository.update = jest.fn(async () => { throw new ResourceNotFoundError(); });
+            repository.update = mock(async () => { throw new ResourceNotFoundError(); });
 
             expect(() => service.update(dummy)).toThrowError(ResourceNotFoundError);
         });

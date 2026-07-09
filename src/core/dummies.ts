@@ -1,4 +1,4 @@
-import { DummyRepository, InMemoryDummyRepository } from "../db/database";
+import { DummyRepository } from "../db/database";
 
 export interface Dummy {
     id: string;
@@ -34,5 +34,3 @@ export class DummyService {
     };
 
 };
-
-export const dummyService: DummyService = new DummyService(new InMemoryDummyRepository());

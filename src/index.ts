@@ -2,9 +2,9 @@ import Elysia from "elysia";
 import { env } from "bun";
 import { dummiesRoutes } from './routes/dummies';
 import { DummyService } from './core/dummies';
-import { InMemoryDummyRepository } from './db/database';
+import { db, PgDummyRepository } from './db/database';
 
-const dummyService = new DummyService(new InMemoryDummyRepository());
+const dummyService = new DummyService(new PgDummyRepository(db));
 
 const api = new Elysia()
     .use(dummiesRoutes(dummyService))

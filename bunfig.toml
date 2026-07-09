@@ -1,0 +1,5 @@
+[test]
+concurrent=true
+pathIgnorePatterns = [
+  "test/**",
+]

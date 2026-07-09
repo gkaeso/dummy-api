@@ -16,10 +16,12 @@
         "noPropertyAccessFromIndexSignature": true,
         "noEmit": true,
         "types": [
-            "bun"
+            "bun",
+            "bun-types",
         ]
     },
     "include": [
-        "src"
+        "src",
+        "drizzle.config.ts"
     ]
 }
