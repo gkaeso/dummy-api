@@ -5,7 +5,7 @@
     "dev": "bun --watch src/index.ts",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.config.ts",
-    "test:integration": "npx tsx --test --env-file=.env.test -- test/integration/*",
+    "test:integration": "npx tsx --test --env-file=.env.test -- test/integration/*.test.ts",
     "lint": "bun run oxlint",
     "format": "bun run oxfmt"
   },

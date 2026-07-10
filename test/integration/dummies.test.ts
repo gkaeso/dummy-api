@@ -9,8 +9,10 @@ import { Dummy, DummyCreate, DummyService } from '../../src/core/dummies';
 import Elysia, { AnyElysia } from 'elysia';
 import { dummiesRoutes } from '../../src/routes/dummies';
 import { dummies } from '../../src/db/schema/dummies';
+import path from 'node:path';
 
 const DB_NAME = process.env.DATABASE_NAME as string;
+const DB_USER = process.env.DATABASE_USER as string;
 const DB_PASSWORD = process.env.DATABASE_PASSWORD as string;
 
 let container: StartedPostgreSqlContainer | undefined;
@@ -21,9 +23,15 @@ before(async () => {
         .withDatabase(DB_NAME)
         .withUser('postgres') // is overriden by testcontainers
         .withPassword(DB_PASSWORD)
+        .withCopyFilesToContainer([
+            {
+                source: path.resolve(__dirname, './setup-database.sql'),
+                target: '/docker-entrypoint-initdb.d/setup-database.sql',
+            },
+        ])
         .start();
 
-    const connectionString = container.getConnectionUri();
+    const connectionString = container.getConnectionUri().replace('postgres:postgres@', `${DB_USER}:${DB_PASSWORD}@`);
     dbConnection = new Pool({ connectionString });
 
     console.log(`Started database test container: ${connectionString}`);

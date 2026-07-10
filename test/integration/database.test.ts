@@ -34,7 +34,7 @@ describe('Database connection', () => {
 
     it('should be correct connection string', async () => {
         const connectionString = container?.getConnectionUri();
-        const regex = /^postgres:\/\/test:dummy_password@localhost:\d+\/dummy_test$/; // testcontainers overrides any given user name by 'test'
+        const regex = /^postgres:\/\/test:password@localhost:\d+\/test_dummy$/; // testcontainers overrides any given user name by 'test'
         assert(regex.test(connectionString!));
     });
 
