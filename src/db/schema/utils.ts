@@ -10,11 +10,13 @@ export const audit = {
         .$onUpdate(() => new Date()),
 };
 
+export const PG_CURRENT_TENANT = 'app.current_tenant_id';
+
 export const tenancyPolicy = (tableName: string): PgPolicy =>
     pgPolicy(`tenancy_policy_${tableName}`, {
         as: "permissive",
         for: "all",
         to: [process.env.DATABASE_USER!],
-        using: sql`tenant_id = current_setting('current_tenant_id', true)`,
-        withCheck: sql`tenant_id = current_setting('current_tenant_id', true)`,
+        using: sql`tenant_id = current_setting(${PG_CURRENT_TENANT}, true)`,
+        withCheck: sql`tenant_id = current_setting(${PG_CURRENT_TENANT}, true)`,
     });

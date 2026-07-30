@@ -4,3 +4,9 @@ export class ResourceNotFoundError extends Error {
         super('Resource not found');
     }
 }
+
+export class InvalidContextError extends Error {
+    constructor(message?: string) {
+        super(message);
+    }
+}
