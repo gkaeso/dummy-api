@@ -17,7 +17,6 @@ const DB_USER = process.env.DATABASE_USER as string;
 const DB_PASSWORD = process.env.DATABASE_PASSWORD as string;
 
 let container: StartedPostgreSqlContainer | undefined;
-let migrationConnection: Pool | undefined;
 let dbConnection: Pool | undefined;
 
 before(async () => {
@@ -33,10 +32,8 @@ before(async () => {
         ])
         .start();
 
-    const migrationConnectionString = container.getConnectionUri();
-    migrationConnection = new Pool({ connectionString: migrationConnectionString });
-
-    const connectionString = new URL(migrationConnectionString);
+    // force db user `app_user`
+    const connectionString = new URL(container.getConnectionUri());
     connectionString.username = DB_USER;
     connectionString.password = DB_PASSWORD;
     dbConnection = new Pool({ connectionString: connectionString.toString() });
@@ -45,7 +42,6 @@ before(async () => {
 });
 
 after(async () => {
-    migrationConnection?.end();
     dbConnection?.end();
     await container?.stop();
 
@@ -61,16 +57,10 @@ describe('DummyIntegration', () => {
     const tenantId = crypto.randomUUID();
 
     before(async () => {
-        const migrationDb = drizzle(migrationConnection!, {
-            casing: 'snake_case',
-        });
-        await migrate(migrationDb, { migrationsFolder: 'src/db/migrations' });
-        await migrationConnection!.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${DB_USER}`);
-        await migrationConnection!.query(`GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO ${DB_USER}`);
-
         dbTest = drizzle(dbConnection!, {
             casing: 'snake_case',
         });
+        await migrate(dbTest, { migrationsFolder: 'src/db/migrations' });
 
         const service = new DummyService(new PgDummyRepository(dbTest));
 

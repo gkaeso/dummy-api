@@ -1,4 +1,5 @@
 ALTER TABLE "dummies" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "dummies" FORCE ROW LEVEL SECURITY;
 ALTER TABLE "dummies" ADD COLUMN "tenant_id" text NOT NULL;--> statement-breakpoint
 ALTER TABLE "dummies" DROP CONSTRAINT "dummies_pk";
 --> statement-breakpoint
